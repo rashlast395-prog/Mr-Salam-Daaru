@@ -1,0 +1,12 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f5c5c"/>
+      <stop offset="100%" stop-color="#0a3d3d"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="url(#fg)"/>
+  <text x="32" y="30" font-family="Georgia, serif" font-size="20" fill="#e0b060" text-anchor="middle">CD</text>
+  <line x1="16" y1="40" x2="48" y2="40" stroke="#e0b060" stroke-width="2"/>
+  <text x="32" y="53" font-family="'DM Mono', monospace" font-size="9" letter-spacing="1" fill="#f0ece3" text-anchor="middle">DAARU</text>
+</svg>

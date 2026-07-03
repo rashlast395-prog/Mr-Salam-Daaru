@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CMS Portal — Consultant Daaru</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-form {
+      display: grid;
+      gap: 1.5rem;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 3rem;
+    }
+    .admin-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      border-radius: var(--radius);
+      margin-bottom: .8rem;
+    }
+    .booking-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      display: grid;
+      gap: .8rem;
+    }
+    .booking-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: .8rem;
+    }
+    .checklist-item {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .checklist-item input {
+      margin-top: .3rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar"></div>
+
+  <!-- 🔐 PIN GATE OVERLAY -->
+  <div id="admin-pin-gate" class="admin-pin-gate">
+    <span style="font-size:3rem">🔒</span>
+    <h2>Restricted Access</h2>
+    <p>Please enter your administrative access PIN to continue.</p>
+    <input id="pin-input" type="password" maxlength="8" placeholder="••••" autocomplete="off" />
+    <button class="btn btn-primary" id="pin-submit" style="margin-top:.5rem">Unlock Portal →</button>
+    <div id="pin-error" class="admin-pin-error"></div>
+  </div>
+
+  <!-- 🖥️ MAIN CONTENT (Hidden until PIN is correct) -->
+  <div id="admin-content" style="display:none">
+    
+    <header class="nav" id="nav" style="position:absolute; top:2px">
+      <div class="nav-inner">
+        <a class="logo" href="index.html" style="display: inline-flex; align-items: center; gap: 0.6rem; vertical-align: middle;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gold); flex-shrink:0;"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span>Consultant <span class="dot">·</span> Daaru</span>
+      </a>
+        <a class="btn btn-sm btn-ghost" href="index.html">← Back to Site</a>
+      </div>
+    </header>
+
+    <main class="container admin-wrap">
+      <p class="eyebrow" style="margin-bottom:.5rem">Consultant Daaru · CMS Panel</p>
+      <h1 class="display" style="margin-bottom:2.5rem">System <em>Dashboard</em></h1>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-panel="panel-articles">Articles &amp; Press</button>
+        <button class="admin-tab" data-panel="panel-bookings">Bookings Inbox</button>
+        <button class="admin-tab" data-panel="panel-setup">Checklist &amp; Setup</button>
+      </div>
+
+      <!-- ARTICLES PANEL -->
+      <div class="admin-panel active" id="panel-articles">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem">
+          <h3 class="display" style="font-size:1.6rem; color:var(--cream)">Manage Publications</h3>
+          <button class="btn btn-ghost btn-sm" id="export-db-btn">💾 Export Database File</button>
+        </div>
+
+        <form class="admin-form" id="article-form">
+          <h4 style="color:var(--gold); font-family:var(--font-mono); font-size:.7rem; letter-spacing:.2em; text-transform:uppercase">Add / Edit Article</h4>
+          
+          <div class="form-row">
+            <div class="field">
+              <label for="art-title">Article Title</label>
+              <input id="art-title" type="text" placeholder="Title of publication" required />
+            </div>
+            <div class="field">
+              <label for="art-publisher">Publisher / Platform</label>
+              <input id="art-publisher" type="text" placeholder="e.g. Ghanaian Times, Modern Ghana" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="art-date">Date / Month</label>
+              <input id="art-date" type="text" placeholder="e.g. August 2023" required />
+            </div>
+            <div class="field">
+              <label for="art-category">Category</label>
+              <select id="art-category">
+                <option value="healthcare">Healthcare &amp; Nursing</option>
+                <option value="entrepreneurship">Entrepreneurship &amp; Mentorship</option>
+                <option value="community">Community Development</option>
+                <option value="policy">Policy &amp; Peace</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="art-url">External Publication URL</label>
+            <input id="art-url" type="url" placeholder="https://..." value="#" />
+          </div>
+
+          <div class="field">
+            <label for="art-excerpt">Excerpt / Subtitle</label>
+            <input id="art-excerpt" type="text" placeholder="Brief 1-sentence card overview..." required />
+          </div>
+
+          <div class="field">
+            <label for="art-content">Full Text Content (Markdown or plain paragraphs)</label>
+            <textarea id="art-content" rows="6" placeholder="Detailed content text..." required></textarea>
+          </div>
+
+          <div style="display:flex; gap:1rem">
+            <button class="btn btn-primary" type="submit" id="art-submit-btn">Add Publication</button>
+            <button class="btn btn-ghost" type="button" id="art-cancel-btn" style="display:none">Cancel Edit</button>
+          </div>
+        </form>
+
+        <h4 style="color:var(--cream); font-family:var(--font-display); font-size:1.3rem; margin-bottom:1rem">Current Database Records</h4>
+        <div id="admin-articles-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- BOOKINGS PANEL -->
+      <div class="admin-panel" id="panel-bookings">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem">
+          <h3 class="display" style="font-size:1.6rem; color:var(--cream)">Booking Inquiries</h3>
+          <button class="btn btn-ghost btn-sm" id="clear-bookings-btn">🗑️ Clear Inbox</button>
+        </div>
+
+        <div id="bookings-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- SETUP PANEL -->
+      <div class="admin-panel" id="panel-setup">
+        <h3 class="display" style="font-size:1.6rem; color:var(--cream); margin-bottom:1.5rem">System Checklist &amp; Setup</h3>
+        
+        <div class="admin-form" style="padding:0">
+          <div class="checklist-item">
+            <input type="checkbox" id="chk-1" checked />
+            <label for="chk-1">
+              <strong style="color:var(--cream)">Upgrade typography &amp; visuals</strong>
+              <p style="color:var(--muted); font-size:.85rem; margin-top:.2rem">Switch to Cormorant Garamond / DM Sans, implement clean color scheme across all pages.</p>
+            </label>
+          </div>
+
+          <div class="checklist-item">
+            <input type="checkbox" id="chk-2" checked />
+            <label for="chk-2">
+              <strong style="color:var(--cream)">Interactive Scheduler Integration</strong>
+              <p style="color:var(--muted); font-size:.85rem; margin-top:.2rem">Deploy custom calendar scheduler inside Contact and Speaking sheets, storing items locally.</p>
+            </label>
+          </div>
+
+          <div class="checklist-item">
+            <input type="checkbox" id="chk-3" checked />
+            <label for="chk-3">
+              <strong style="color:var(--cream)">Serverless CMS Setup</strong>
+              <p style="color:var(--muted); font-size:.85rem; margin-top:.2rem">Build local articles CRUD editor &amp; data exporter to easily build data/articles-data.js.</p>
+            </label>
+          </div>
+
+          <div class="checklist-item">
+            <input type="checkbox" id="chk-4" />
+            <label for="chk-4">
+              <strong style="color:var(--cream)">Configure Custom domain and emails</strong>
+              <p style="color:var(--muted); font-size:.85rem; margin-top:.2rem">Map consultantdaaru.com and activate daaru@oxygenhealth.tech mail server hosting.</p>
+            </label>
+          </div>
+
+          <div class="checklist-item">
+            <input type="checkbox" id="chk-5" />
+            <label for="chk-5">
+              <strong style="color:var(--cream)">Submit XML Sitemap</strong>
+              <p style="color:var(--muted); font-size:.85rem; margin-top:.2rem">Submit sitemap.xml to Google Search Console for Accra community keywords discovery.</p>
+            </label>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- INLINE SCRIPTS FOR PIN GATE AND ARTICLES MANAGEMENT -->
+  <script>
+    // 1. PIN GATE SECURITY
+    const pinSubmit = document.getElementById('pin-submit');
+    const pinInput = document.getElementById('pin-input');
+    const pinError = document.getElementById('pin-error');
+    const pinGate = document.getElementById('admin-pin-gate');
+    const adminContent = document.getElementById('admin-content');
+
+    function checkPin() {
+      if (pinInput.value === '2024') {
+        pinGate.style.display = 'none';
+        adminContent.style.display = 'block';
+        localStorage.setItem('cd_portal_unlocked', 'true');
+        initializeCMS();
+      } else {
+        pinError.textContent = 'Invalid access code. Please try again.';
+        pinInput.value = '';
+        pinInput.focus();
+      }
+    }
+
+    pinSubmit.addEventListener('click', checkPin);
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkPin();
+    });
+
+    // Auto-unlock if unlocked in this session
+    if (localStorage.getItem('cd_portal_unlocked') === 'true') {
+      pinGate.style.display = 'none';
+      adminContent.style.display = 'block';
+      window.addEventListener('DOMContentLoaded', initializeCMS);
+    }
+
+    // 2. CMS FUNCTIONS
+    function initializeCMS() {
+      // Setup panel switcher
+      const tabs = document.querySelectorAll('.admin-tab');
+      const panels = document.querySelectorAll('.admin-panel');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          
+          tab.classList.add('active');
+          document.getElementById(tab.dataset.panel).classList.add('active');
+        });
+      });
+
+      // Default articles loader
+      const defaultArticles = [
+        {
+          id: 1,
+          title: "ZOBI equips 30 students with entrepreneurial skills via cross-border programme",
+          publisher: "Ghanaian Times",
+          date: "August 2023",
+          category: "entrepreneurship",
+          url: "https://www.ghanaiantimes.com.gh/",
+          excerpt: "Zongo Business Incubator (ZOBI) has successfully trained 30 students from various tertiary institutions in Ghana and Niger with practical entrepreneurial skills.",
+          content: "The Zongo Business Incubator (ZOBI) has equipped 30 students with entrepreneurial skills through a cross-border extension programme in 2023. Partners include the National Entrepreneurship and Innovation Plan (NEIP), Youth Internship Bootcamp, Young African Leaders Initiative (YALI), and the Zongo and Inner-Cities Development Secretariat. This training provides students with practical startup advice, marketing, operations management, and investment readiness training."
+        },
+        {
+          id: 2,
+          title: "Ghana: ZOBI equips students with entrepreneurial skills — allAfrica coverage",
+          publisher: "allAfrica",
+          date: "August 2023",
+          category: "entrepreneurship",
+          url: "https://allafrica.com/",
+          excerpt: "Further media coverage of the ZOBI student incubation program in Accra, highlighting community impact and cross-border extension partnerships.",
+          content: "In an effort to expand economic opportunity, the Zongo Business Incubator (ZOBI) successfully executed its Campus-Based Business Summit. The 2023 program focused on elevating community startups and promoting collaborative cross-border business training. Partners from NEIP, YALI, and the Zongo Secretariat participated in validating business models pitched by incubated student ventures."
+        },
+        {
+          id: 3,
+          title: "Featured as Principal Nursing Officer, Korle-Bu Teaching Hospital",
+          publisher: "IMAGH · imaghana.com",
+          date: "June 2022",
+          category: "healthcare",
+          url: "https://imaghana.com",
+          excerpt: "Featured profile and interview on clinical auditing, healthcare administration, and pioneering quality control at Korle-Bu Teaching Hospital in Accra.",
+          content: "Abdulsalam Mohammed Daaru served as the Principal Nursing Officer at Ghana's premier and largest healthcare institution, the Korle-Bu Teaching Hospital. In addition to his nursing duties, he held the historic role of First Administrative Secretary of the Nursing Audit Unit. As one of the founding architects of clinical auditing practice in the hospital, he established quality control frameworks that have become models for hospital administration across Africa."
+        },
+        {
+          id: 4,
+          title: "Multiple published articles on community affairs, Zongo development and civic leadership",
+          publisher: "Modern Ghana",
+          date: "January 2023",
+          category: "community",
+          url: "https://www.modernghana.com",
+          excerpt: "A collection of published op-eds and thought leadership essays by Consultant Daaru on community heritage, youth pathways, and civic journalism.",
+          content: "In a series of essays published on ModernGhana, Consultant Daaru details the rich history of Muslim communities in Accra, the social dynamics of Zongo neighborhoods, and the civic responsibilities of young Africans. He advocates for structured youth opportunity centers, interfaith harmony, and localized economic support for micro-enterprises, drawing from his experience leading the PPF Research and Peace Institute."
+        },
+        {
+          id: 5,
+          title: "Editorial leadership and health commentary as CEO of Oxygen Health-Tech",
+          publisher: "Oxygen Health Connect",
+          date: "May 2024",
+          category: "policy",
+          url: "https://connect.oxygenhealth.tech",
+          excerpt: "Editorial column authored as CEO, focusing on digital health portals, rural medical access, and professional profiling.",
+          content: "As Co-Founder and CEO of Oxygen Health-Tech, Abdulsalam Mohammed Daaru writes extensively on using web technology to bridge medical access gaps in rural Ghana. He outlines strategies for profiling healthcare workers, sharing validated medical information, and streamlining access for underserved populations. Daaru highlights how cross-sector collaborations (like the support Oxygen Health received from ZOBI) are driving healthcare innovation in West Africa."
+        },
+        {
+          id: 6,
+          title: "Research-based peacebuilding and interfaith commentary — PPF Research & Peace Institute",
+          publisher: "PPF Institute",
+          date: "November 2021",
+          category: "policy",
+          url: "#",
+          excerpt: "An overview of research papers, interfaith dialogue frameworks, and peace advocacy briefs managed at the Progress and Peace Foundation Research Institute.",
+          content: "During his tenure as Head of the PPF Research and Peace Institute, Consultant Daaru spearheaded community-level peace advocacy. He established active channels of engagement with national Muslim leadership, the National Hilal Committee, and other religious organizations to promote interfaith harmony. His research papers focus on conflict prevention, community arbitration methods, and youth involvement in civic stability."
+        }
+      ];
+
+      // Load DB
+      let articles = JSON.parse(localStorage.getItem('cd_articles')) || defaultArticles;
+      if (!localStorage.getItem('cd_articles')) {
+        localStorage.setItem('cd_articles', JSON.stringify(articles));
+      }
+
+      let editId = null;
+
+      // Render items
+      const renderList = () => {
+        const listDiv = document.getElementById('admin-articles-list');
+        listDiv.innerHTML = '';
+        articles.forEach(art => {
+          const row = document.createElement('div');
+          row.className = 'admin-list-item';
+          row.innerHTML = `
+            <div>
+              <strong style="color:var(--cream); display:block">${art.title}</strong>
+              <span style="color:var(--muted); font-size:.8rem">${art.publisher} · ${art.date} · <span style="color:var(--gold)">${art.category}</span></span>
+            </div>
+            <div style="display:flex; gap:.5rem">
+              <button class="btn btn-ghost btn-sm btn-edit" data-id="${art.id}">Edit</button>
+              <button class="btn btn-ghost btn-sm btn-delete" data-id="${art.id}" style="border-color:#e08080; color:#e08080">Delete</button>
+            </div>
+          `;
+          listDiv.appendChild(row);
+        });
+
+        // Add event listeners
+        listDiv.querySelectorAll('.btn-edit').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = parseInt(b.dataset.id);
+            const art = articles.find(a => a.id === id);
+            if(art) {
+              editId = id;
+              document.getElementById('art-title').value = art.title;
+              document.getElementById('art-publisher').value = art.publisher;
+              document.getElementById('art-date').value = art.date;
+              document.getElementById('art-category').value = art.category;
+              document.getElementById('art-url').value = art.url || '#';
+              document.getElementById('art-excerpt').value = art.excerpt;
+              document.getElementById('art-content').value = art.content;
+              
+              document.getElementById('art-submit-btn').textContent = 'Update Publication';
+              document.getElementById('art-cancel-btn').style.display = 'inline-block';
+              document.getElementById('article-form').scrollIntoView();
+            }
+          });
+        });
+
+        listDiv.querySelectorAll('.btn-delete').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = parseInt(b.dataset.id);
+            if(confirm('Are you sure you want to delete this publication record?')) {
+              articles = articles.filter(a => a.id !== id);
+              localStorage.setItem('cd_articles', JSON.stringify(articles));
+              renderList();
+            }
+          });
+        });
+      };
+
+      // Form submission
+      const form = document.getElementById('article-form');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('art-title').value.trim();
+        const publisher = document.getElementById('art-publisher').value.trim();
+        const date = document.getElementById('art-date').value.trim();
+        const category = document.getElementById('art-category').value;
+        const url = document.getElementById('art-url').value.trim() || '#';
+        const excerpt = document.getElementById('art-excerpt').value.trim();
+        const content = document.getElementById('art-content').value.trim();
+
+        if (editId) {
+          // Update
+          articles = articles.map(art => {
+            if(art.id === editId) {
+              return { ...art, title, publisher, date, category, url, excerpt, content };
+            }
+            return art;
+          });
+          editId = null;
+          document.getElementById('art-submit-btn').textContent = 'Add Publication';
+          document.getElementById('art-cancel-btn').style.display = 'none';
+        } else {
+          // Add new
+          const nextId = articles.length > 0 ? Math.max(...articles.map(a => a.id)) + 1 : 1;
+          articles.push({ id: nextId, title, publisher, date, category, url, excerpt, content });
+        }
+
+        localStorage.setItem('cd_articles', JSON.stringify(articles));
+        form.reset();
+        document.getElementById('art-url').value = '#';
+        renderList();
+      });
+
+      document.getElementById('art-cancel-btn').addEventListener('click', () => {
+        editId = null;
+        form.reset();
+        document.getElementById('art-url').value = '#';
+        document.getElementById('art-submit-btn').textContent = 'Add Publication';
+        document.getElementById('art-cancel-btn').style.display = 'none';
+      });
+
+      // Export file
+      document.getElementById('export-db-btn').addEventListener('click', () => {
+        const fileContent = `// Consultant Daaru Portfolio — Articles & Publications Local Database\nwindow.portfolioArticlesInitial = ${JSON.stringify(articles, null, 2)};\n`;
+        const blob = new Blob([fileContent], { type: 'text/javascript' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'articles-data.js';
+        link.click();
+      });
+
+      // 3. BOOKINGS MANAGEMENT
+      const renderBookings = () => {
+        const listDiv = document.getElementById('bookings-list');
+        listDiv.innerHTML = '';
+        const bookings = JSON.parse(localStorage.getItem('cd_bookings')) || [];
+        
+        if (bookings.length === 0) {
+          listDiv.innerHTML = '<p style="color:var(--muted); text-align:center; padding:3rem 0">No bookings have been received yet.</p>';
+          return;
+        }
+
+        bookings.forEach((bk, index) => {
+          const card = document.createElement('div');
+          card.className = 'booking-card';
+          card.innerHTML = `
+            <div class="booking-card-head">
+              <div>
+                <strong style="color:var(--cream); font-size:1.1rem">${bk.name}</strong>
+                <span style="color:var(--muted); font-size:.8rem; display:block">${bk.email} ${bk.org ? '· ' + bk.org : ''}</span>
+              </div>
+              <span class="tag-pill" style="border-color:var(--gold); color:var(--gold); font-size:.58rem">${bk.service}</span>
+            </div>
+            <div>
+              <div style="font-family:var(--font-mono); font-size:.65rem; text-transform:uppercase; color:var(--green-light)">Scheduled Appointment</div>
+              <strong style="color:var(--cream); font-size:.9rem">${bk.date}  at  ${bk.time}</strong>
+            </div>
+            <div>
+              <div style="font-family:var(--font-mono); font-size:.65rem; text-transform:uppercase; color:var(--muted)">Message</div>
+              <p style="font-size:.9rem; color:var(--cream-dim); margin-top:.3rem; line-height:1.6">${bk.message}</p>
+            </div>
+            <div style="text-align:right; font-size:.72rem; color:var(--muted)">
+              Submitted: ${new Date(bk.createdAt).toLocaleString()}
+            </div>
+          `;
+          listDiv.appendChild(card);
+        });
+      };
+
+      document.getElementById('clear-bookings-btn').addEventListener('click', () => {
+        if(confirm('Are you sure you want to clear all booking requests?')) {
+          localStorage.removeItem('cd_bookings');
+          renderBookings();
+        }
+      });
+
+      renderList();
+      renderBookings();
+    }
+  </script>
+</body>
+</html>
